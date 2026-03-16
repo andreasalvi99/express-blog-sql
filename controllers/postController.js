@@ -1,4 +1,5 @@
 let posts = require("../data/posts.js");
+const connection = require("../database/db.js");
 
 function index(req, res) {
   let updatedPosts = posts.map(imgPathCrafter);
