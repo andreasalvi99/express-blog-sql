@@ -2,27 +2,39 @@ let posts = require("../data/posts.js");
 const connection = require("../database/db.js");
 
 function index(req, res) {
-  let updatedPosts = posts.map(imgPathCrafter);
-  const keyword = req.query.search;
+  const postsSQL = `SELECT * FROM blog.posts`;
+  connection.query(postsSQL, (err, results) => {
+    if (err)
+      return res
+        .status(500)
+        .json({ success: false, message: "Database query failed" });
 
-  if (keyword) {
-    const normalizedKeyword = keyword.toLowerCase().trim();
-    updatedPosts = updatedPosts.filter((post) => {
-      const normalizedTitle = post.title.toLowerCase().trim();
-      return (
-        normalizedTitle.includes(normalizedKeyword) ||
-        post.tags.some((tag) => {
-          return tag.toLowerCase().trim().includes(normalizedKeyword);
-        })
-      );
+    res.json({
+      success: true,
+      results: results,
     });
-  }
-
-  res.json({
-    results: updatedPosts,
-    message: "Lista dei post",
-    success: true,
   });
+  // let updatedPosts = posts.map(imgPathCrafter);
+  // const keyword = req.query.search;
+
+  // if (keyword) {
+  //   const normalizedKeyword = keyword.toLowerCase().trim();
+  //   updatedPosts = updatedPosts.filter((post) => {
+  //     const normalizedTitle = post.title.toLowerCase().trim();
+  //     return (
+  //       normalizedTitle.includes(normalizedKeyword) ||
+  //       post.tags.some((tag) => {
+  //         return tag.toLowerCase().trim().includes(normalizedKeyword);
+  //       })
+  //     );
+  //   });
+  // }
+
+  // res.json({
+  //   results: updatedPosts,
+  //   message: "Lista dei post",
+  //   success: true,
+  // });
 }
 
 function show(req, res) {
