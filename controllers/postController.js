@@ -122,7 +122,7 @@ function destroy(req, res) {
         .status(500)
         .json({ success: false, message: "Database query failed" });
 
-    res.status(204);
+    res.status(204).send();
   });
 
   // if (postId > posts[posts.length - 1].id + 1) {
