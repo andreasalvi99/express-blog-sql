@@ -1,3 +1,4 @@
+const { Connection } = require("mysql2");
 let posts = require("../data/posts.js");
 const connection = require("../database/db.js");
 
@@ -38,21 +39,33 @@ function index(req, res) {
 }
 
 function show(req, res) {
-  const postId = req.params.id;
-  const searchedPost = posts.find((post) => post.id === parseInt(postId));
+  const { id } = req.params;
+  const postSQL = `SELECT * FROM blog.posts WHERE id = ?`;
+  connection.query(postSQL, [id], (err, results) => {
+    if (err)
+      return res
+        .status(500)
+        .json({ success: false, message: "Database query failed" });
 
-  if (!searchedPost) {
-    return res.status(404).json({
-      message: `Post ${postId} non trovato`,
-      success: false,
-    });
-  }
-
-  res.json({
-    results: imgPathCrafter(searchedPost),
-    message: `Ecco il post ${postId}`,
-    success: true,
+    const post = results[0];
+    res.json({ success: true, results: post });
   });
+
+  //   const postId = req.params.id;
+  //   const searchedPost = posts.find((post) => post.id === parseInt(postId));
+
+  //   if (!searchedPost) {
+  //     return res.status(404).json({
+  //       message: `Post ${postId} non trovato`,
+  //       success: false,
+  //     });
+  //   }
+
+  //   res.json({
+  //     results: imgPathCrafter(searchedPost),
+  //     message: `Ecco il post ${postId}`,
+  //     success: true,
+  //   });
 }
 
 function store(req, res) {
@@ -100,24 +113,34 @@ function update(req, res) {
 }
 
 function destroy(req, res) {
-  const postId = parseInt(req.params.id);
+  const { id } = req.params;
 
-  if (postId > posts[posts.length - 1].id + 1) {
-    return res.status(404).json({
-      message: `Post ${postId} non trovato`,
-      success: false,
-    });
-  }
+  const postSQL = `DELETE FROM blog.posts WHERE id = ?`;
+  connection.query(postSQL, [id], (err, results) => {
+    if (err)
+      return res
+        .status(500)
+        .json({ success: false, message: "Database query failed" });
 
-  const filteredPosts = posts.filter((post) => {
-    return post.id !== postId;
+    res.status(204);
   });
 
-  console.log(filteredPosts);
-  res.json({
-    results: filteredPosts,
-    success: true,
-  });
+  // if (postId > posts[posts.length - 1].id + 1) {
+  //   return res.status(404).json({
+  //     message: `Post ${postId} non trovato`,
+  //     success: false,
+  //   });
+  // }
+
+  // const filteredPosts = posts.filter((post) => {
+  //   return post.id !== postId;
+  // });
+
+  // console.log(filteredPosts);
+  // res.json({
+  //   results: filteredPosts,
+  //   success: true,
+  // });
 }
 
 function imgPathCrafter(post) {
